@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SkillTrace (HackDays LPU) — Modular Next.js + Gemini AI deployed on AWS Lambda via Lambda Web Adapter
+
+Parameters:
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Google Gemini API Key (optional for Demo Mode, required for live Gemini)
+  GeminiModel:
+    Type: String
+    Default: "gemini-3.5-flash-lite"
+  MongoDbUri:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Optional MongoDB Atlas URI (uses /tmp JSON store when omitted)
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 1024
+
+Resources:
+  SkillTraceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures:
+        - x86_64
+      Environment:
+        Variables:
+          PORT: "3000"
+          HOSTNAME: "0.0.0.0"
+          GEMINI_API_KEY: !Ref GeminiApiKey
+          GEMINI_MODEL: !Ref GeminiModel
+          MONGODB_URI: !Ref MongoDbUri
+      FunctionUrlConfig:
+        AuthType: NONE
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: skilltrace-latest
+
+Outputs:
+  SkillTraceUrl:
+    Description: Public AWS Lambda Function URL for SkillTrace
+    Value: !GetAtt SkillTraceFunctionUrl.FunctionUrl
